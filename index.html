@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#000000">
+    
+    <title>IPTV GOLD PRO</title>
+    
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800;900&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@1.4.0"></script>
+
+    <style>
+        :root { 
+            --bg-deep: #050505; 
+            /* Novo Dourado Vibrante (Gradiente) */
+            --gold-grad: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            --gold-flat: #FFD700;
+            --glass-bg: rgba(20, 20, 20, 0.95);
+            
+            --font-xs: 1.8vh; --font-sm: 2.2vh; --font-md: 3vh; --font-lg: 5vh;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; outline: none; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+        
+        html, body {
+            background: #000;
+            /* Fundo com leve vinheta radial para dar profundidade */
+            background-image: radial-gradient(circle at center, #1a1a1a 0%, #000000 100%);
+            color: #ffffff; font-family: 'Montserrat', sans-serif;
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            overflow: hidden !important;
+            transform: translateZ(0);
+        }
+
+        .hide { display: none !important; }
+        .flex-center { display: flex; align-items: center; justify-content: center; }
+        .layer { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 10; background: transparent; will-change: opacity; }
+
+        /* Transições suaves */
+        button, .smart-card, .cat-item, .item, .power-btn, .key, .toggle-btn { cursor: pointer; transition: all 0.15s ease-out; }
+        .cat-list, .item-list, .meta { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+
+        /* --- ESTILOS GERAIS DE FOCO --- */
+        .focusable:focus { outline: none; }
+        
+        /* Foco Padrão (Listas e Inputs) */
+        .focused { 
+            background: var(--gold-grad) !important; 
+            color: #000 !important; 
+            z-index: 50; 
+            transform: scale(1.02); 
+            box-shadow: 0 0 25px rgba(255, 215, 0, 0.4); /* Glow Dourado */
+            border: none !important;
+            font-weight: 900 !important;
+        }
+        .focused i, .focused span { color: #000 !important; }
+
+        /* --- TEXTOS E LOGOS --- */
+        .logo-txt { font-size: 4vh; font-weight: 900; margin-bottom: 2vh; letter-spacing: -1px; }
+        /* Texto Dourado com efeito Gradiente (Glossy) */
+        .gold-text { 
+            background: var(--gold-grad);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0px 2px 10px rgba(255, 215, 0, 0.2);
+        }
+
+        /* --- BOTÕES DE TOPO (SEM CONTORNO) --- */
+        .top-actions { display: flex; gap: 2vh; align-items: center; }
+        .power-btn { 
+            width: 6vh; height: 6vh; font-size: 3.5vh; 
+            color: #666; /* Cor apagada quando inativo */
+            background: transparent !important; /* Sem fundo */
+            border: none !important; /* Sem borda */
+            box-shadow: none !important; /* Sem sombra */
+            display: flex; align-items: center; justify-content: center; 
+        }
+        /* Quando focado, apenas brilha e muda de cor */
+        .power-btn.focused {
+            transform: scale(1.3);
+            background: transparent !important;
+            color: var(--gold-flat) !important; /* Vira dourado */
+            filter: drop-shadow(0 0 15px rgba(255,215,0, 0.8)); /* Glow no ícone */
+            box-shadow: none !important;
+        }
+        .power-btn.focused i { color: var(--gold-flat) !important; } /* Garante cor do ícone */
+
+        /* --- LOGIN BOX (GLOSSY) --- */
+        .login-box { 
+            width: 450px; max-width: 90%; padding: 35px; 
+            background: rgba(20, 20, 20, 0.9); /* Vidro escuro */
+            border: 1px solid #333; 
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+            border-radius: 15px; text-align: center; 
+            backdrop-filter: blur(10px);
+        }
+        .inp { 
+            width: 100%; padding: 15px; margin: 10px 0; 
+            background: #000; border: 1px solid #333; 
+            color: #fff; text-align: center; font-weight: 600; 
+            border-radius: 8px; font-size: 16px; 
+        }
+        .btn { 
+            width: 100%; padding: 15px; margin-top: 20px; 
+            background: var(--gold-grad); /* Botão Dourado Vibrante */
+            color: #000; border: none; font-weight: 900; 
+            border-radius: 8px; font-size: 16px; 
+            box-shadow: 0 5px 20px rgba(255, 165, 0, 0.3);
+        }
+
+        /* --- DASHBOARD --- */
+        #dash-layer { display: flex; flex-direction: column; padding: 4vh 4vw; height: 100%; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; height: 12vh; }
+        .dash-logo { font-size: var(--font-lg); font-weight: 900; text-shadow: 0 0 20px rgba(0,0,0,0.5); }
+        .clock-time { font-size: 5vh; font-weight: 700; color: #fff; text-shadow: 0 0 10px rgba(0,0,0,0.5); }
+
+        .dash-grid { display: flex; gap: 3vw; justify-content: center; align-items: center; flex: 1; }
+        .smart-card { 
+            width: 26vw; height: 45vh; 
+            background: linear-gradient(145deg, #151515, #0a0a0a); /* Gradiente sutil Dark */
+            border: 1px solid #222; 
+            border-radius: 20px; 
+            display: flex; flex-direction: column; align-items: center; justify-content: center; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .smart-card i { font-size: 10vh; margin-bottom: 3vh; color: #444; transition: color 0.2s; }
+        .smart-card span { font-size: 3vh; font-weight: 800; color: #888; letter-spacing: 1px; }
+        
+        /* Foco no Card (Explosão Dourada) */
+        .smart-card.focused {
+            background: var(--gold-grad) !important;
+            box-shadow: 0 0 40px rgba(255, 165, 0, 0.5) !important;
+            transform: scale(1.05);
+            border: none;
+        }
+        .smart-card.focused i { color: #000 !important; }
+        .smart-card.focused span { color: #000 !important; font-weight: 900; }
+
+        .bottom-bar { display: flex; justify-content: space-between; padding-bottom: 1vh; }
+        .info-pill { background: rgba(255,255,255,0.05); padding: 1vh 2vw; border-radius: 30px; border: 1px solid #222; }
+        .val { color: var(--gold-flat); font-weight: 900; }
+
+        /* --- CONTEÚDO --- */
+        #content-layer { display: flex; width: 100%; height: 100%; background: #000; }
+        .col-cat { width: 25%; background: #050505; display: flex; flex-direction: column; border-right: 1px solid #1a1a1a; }
+        .col-list { width: 35%; background: #0a0a0a; display: flex; flex-direction: column; border-right: 1px solid #1a1a1a; }
+        .col-play { flex: 1; display: flex; flex-direction: column; position: relative; background: #000; }
+
+        .cat-head { padding: 20px; background: #000; color: var(--gold-flat); border-bottom: 1px solid #222; text-align: center; font-weight: 900; font-size: var(--font-md); text-transform: uppercase; letter-spacing: 2px; }
+        
+        .cat-item, .item { padding: 14px 20px; margin: 5px 10px; border-radius: 8px; color: #777; font-size: var(--font-sm); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border: 1px solid transparent; }
+        .cat-item.active { background: rgba(255, 215, 0, 0.1); color: #fff; border-left: 3px solid var(--gold-flat); }
+        .item { border-bottom: 1px solid #111; margin: 0; border-radius: 0; }
+        .item.playing { color: var(--gold-flat); background: rgba(255, 215, 0, 0.05); border-left: 3px solid var(--gold-flat); }
+        
+        .inp-search { width: 90%; margin: 15px 5%; padding: 12px; background: #111; border: 1px solid #333; color: #fff; border-radius: 50px; text-align: center; text-transform: uppercase; font-weight: bold; }
+
+        /* Player */
+        .vid-box { width: 100%; height: 50vh; background: #000; position: relative; border-bottom: 1px solid #222; }
+        /* Foco no player com borda dourada brilhante */
+        #vid-box.focused { border: 3px solid var(--gold-flat) !important; box-shadow: 0 0 30px rgba(255, 215, 0, 0.2); }
+        #vid-box.fs { border: none !important; box-shadow: none !important; }
+        video { width: 100%; height: 100%; object-fit: contain; }
+
+        .meta { padding: 30px; flex: 1; background: linear-gradient(180deg, #050505 0%, #000 100%); display: flex; flex-direction: column; }
+        .meta-title { font-size: var(--font-lg); background: var(--gold-grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 900; margin-bottom: 5px; }
+        
+        .keys { display: flex; gap: 1vw; padding-top: 1vh; margin-top: auto; border-top: 1px solid #222; }
+        .key { flex: 1; font-size: var(--font-xs); color: #aaa; background: rgba(255,255,255,0.05); border: 1px solid #222; padding: 1.5vh; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+        .dot { width: 1vh; height: 1vh; border-radius: 50%; margin-right: 1vw; box-shadow: 0 0 5px currentColor; }
+
+        /* Loader & OSD */
+        #loader { background: #000; z-index: 20000; flex-direction: column; color: var(--gold-flat); font-weight: 900; font-size: 4vh; }
+        .osd-status { position: absolute; top: 5%; right: 5%; background: rgba(0,0,0,0.8); color: var(--gold-flat); padding: 1vh 2vw; border-radius: 8px; font-weight: 900; display: none; z-index: 10000; border: 1px solid var(--gold-flat); }
+
+        /* Configurações */
+        .config-row { display: flex; gap: 1vw; margin: 2vh 0; }
+        .toggle-btn { flex: 1; padding: 1.5vh; background: #111; border: 1px solid #333; color: #888; font-weight: 800; border-radius: 8px; text-align: center; }
+        .info-row { display: flex; justify-content: space-between; padding: 1.5vh 0; border-bottom: 1px solid #222; color: #999; font-size: var(--font-sm); }
+        .info-row span:last-child { color: var(--gold-flat); font-weight: bold; }
+        
+        /* Barra de rolagem dark */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+    </style>
+</head>
+<body onload="App.init()">
+
+    <div id="rotate-layer" class="layer flex-center">
+        <i class="fas fa-mobile-alt fa-3x" style="color:#FFD700; margin-bottom:20px; animation:spin 2s infinite"></i>
+        <div class="rotate-msg">GIRE A TELA</div>
+    </div>
+
+    <div id="loader" class="hide flex-center">
+        <i class="fas fa-circle-notch fa-spin" style="margin-bottom:20px; font-size: 8vh; filter: drop-shadow(0 0 10px #FFD700);"></i>
+        <div id="load-txt">CARREGANDO...</div>
+    </div>
+
+    <div id="login-layer" class="layer flex-center hide">
+        <div class="login-box">
+            <div class="logo-txt"><span style="color:#fff">IPTV</span>&nbsp;<span class="gold-text">GOLD PRO</span></div>
+            <input type="text" id="i0" class="inp focusable" placeholder="URL DNS">
+            <input type="text" id="i1" class="inp focusable" placeholder="USUÁRIO">
+            <input type="password" id="i2" class="inp focusable" placeholder="SENHA">
+            <button id="i3" class="btn focusable" onclick="App.login(false)">ACESSAR</button>
+            <div id="msg-login" style="color:#FFD700; margin-top:15px; font-weight:800;"></div>
+        </div>
+    </div>
+
+    <div id="settings-layer" class="layer hide flex-center">
+        <div class="login-box">
+            <div class="logo-txt" style="color:#FFD700">CONFIGURAÇÕES</div>
+            <div class="info-row"><span>USUÁRIO</span> <span id="set-user">...</span></div>
+            <div class="info-row"><span>VENCIMENTO</span> <span id="set-exp">...</span></div>
+            
+            <div class="config-row" style="margin-top:20px;">
+                <div id="s0" class="toggle-btn focusable" onclick="App.toggleCfg('filter')">XXX: <span id="lbl-filter" style="color:#fff">NÃO</span></div>
+            </div>
+            <div class="config-row">
+                 <div id="s1" class="toggle-btn focusable" style="background:#222; color:#555; cursor:default">MPEGTS: OFF (AUTO)</div>
+            </div>
+            <button id="s2" class="btn focusable" onclick="App.closeSettings()" style="background:#333; color:#fff; box-shadow:none;">VOLTAR</button>
+        </div>
+    </div>
+
+    <div id="dash-layer" class="layer hide">
+        <div class="top-bar">
+            <div class="dash-logo"><span style="color:#fff">IPTV</span>&nbsp;<span class="gold-text">GOLD PRO</span></div>
+            <div class="clock-time" id="clock-time">12:00</div>
+            <div class="top-actions">
+                <div id="m3" class="power-btn focusable" onclick="App.openSettings()"><i class="fas fa-cog"></i></div>
+                <div id="m4" class="power-btn focusable" onclick="App.logout()"><i class="fas fa-power-off"></i></div>
+            </div>
+        </div>
+        <div class="dash-grid">
+            <div id="m0" class="smart-card focusable" onclick="App.openMode('live')"><i class="fas fa-tv"></i><span id="dash-m0">CANAIS</span></div>
+            <div id="m1" class="smart-card focusable" onclick="App.openMode('movie')"><i class="fas fa-film"></i><span id="dash-m1">FILMES</span></div>
+            <div id="m2" class="smart-card focusable" onclick="App.openMode('series')"><i class="fas fa-layer-group"></i><span id="dash-m2">SÉRIES</span></div>
+        </div>
+        <div class="bottom-bar">
+            <div class="info-pill"><span class="lbl" style="color:#666">VENCIMENTO</span> <span id="info-exp" class="val">...</span></div>
+        </div>
+    </div>
+
+    <div id="content-layer" class="layer hide">
+        <div class="col-cat">
+            <div class="cat-head">
+                <div style="display:flex; align-items:center;">
+                    <div id="btn-back" class="hide" onclick="App.back()" style="margin-right:10px; font-size:2vh; cursor:pointer"><i class="fas fa-arrow-left"></i></div>
+                    <div style="flex:1">CATEGORIAS</div>
+                </div>
+            </div>
+            <div id="cat-list" class="cat-list"></div>
+        </div>
+        
+        <div class="col-list">
+            <input type="text" id="search" class="inp-search focusable" placeholder="PESQUISAR...">
+            <div id="item-list" class="item-list"></div>
+        </div>
+        
+        <div class="col-play">
+            <div id="vid-box" class="vid-box focusable" onclick="App.handleVideoTap()">
+                <video id="player" playsinline webkit-playsinline></video>
+                <div id="osd" class="osd-status"></div>
+            </div>
+            
+            <div class="meta">
+                <div id="meta-title" class="meta-title">IPTV GOLD PRO</div>
+                <div id="meta-desc" style="color:#666; font-size:var(--font-sm);">Selecione um conteúdo para assistir</div>
+                
+                <div class="keys">
+                    <div class="key" id="key-fs"><div class="dot" style="background:#F00; box-shadow:0 0 8px #F00"></div>TELA (R)</div>
+                    <div class="key" id="key-top"><div class="dot" style="background:#0F0; box-shadow:0 0 8px #0F0"></div>TOPO (G)</div>
+                    <div class="key" id="key-search"><div class="dot" style="background:#FC0; box-shadow:0 0 8px #FC0"></div>BUSCA (Y)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* MOTOR "LITE" - MANTIDO IDÊNTICO PARA PERFORMANCE NA TV PHILCO */
+        
+        function safePlay(v) { try { var p=v.play(); if(p!==undefined) p.catch(function(){}); } catch(e){} }
+        function reqFull(e) { try { if(e.requestFullscreen) e.requestFullscreen(); else if(e.webkitRequestFullscreen) e.webkitRequestFullscreen(); } catch(err){} }
+
+        var PlayerEngine = {
+            hls: null, video: null, url: null, retry: 0, 
+
+            init: function() { 
+                this.video = document.getElementById('player');
+                this.video.onerror = function() { PlayerEngine.handleError(); };
+                this.video.onended = function() { PlayerEngine.hardStop(); }; 
+            },
+
+            play: function(url) {
+                if(this.url === url && !this.video.paused) return;
+                this.hardStop();
+                this.url = url; 
+                
+                var isLive = (App.currentMode === 'live');
+                var ext = url.split('?')[0].split('.').pop().toLowerCase();
+
+                // Tenta Nativo (Direct Play) para máxima performance
+                if (ext === 'mp4' || ext === 'mkv' || this.video.canPlayType('application/vnd.apple.mpegurl')) {
+                    this.video.src = url; safePlay(this.video);
+                } 
+                else if (Hls.isSupported()) { this.startHls(url, isLive); } 
+                else { this.video.src = url; safePlay(this.video); }
+            },
+
+            startHls: function(url, isLive) {
+                if(this.hls) { this.hls.destroy(); this.hls=null; }
+                
+                // Configuração OTIMIZADA para não travar (MANTIDA)
+                var config = {
+                    enableWorker: false, 
+                    maxBufferLength: isLive ? 15 : 5, 
+                    maxMaxBufferLength: isLive ? 25 : 10,
+                    backBufferLength: 0, 
+                    maxBufferSize: 10 * 1000 * 1000, 
+                    startLevel: -1,
+                    liveSyncDurationCount: 3,
+                    manifestLoadingTimeOut: 20000
+                };
+
+                this.hls = new Hls(config);
+                this.hls.loadSource(url);
+                this.hls.attachMedia(this.video);
+                this.hls.on(Hls.Events.MANIFEST_PARSED, function() { safePlay(PlayerEngine.video); });
+                this.hls.on(Hls.Events.ERROR, function(event, data) { 
+                    if(data.fatal) { 
+                        if(data.type === Hls.ErrorTypes.MEDIA_ERROR) this.hls.recoverMediaError(); 
+                        else PlayerEngine.handleError(); 
+                    } 
+                });
+            },
+
+            handleError: function() {
+                if(this.retry < 3) { 
+                    this.retry++; setTimeout(function(){ PlayerEngine.play(PlayerEngine.url); }, 2000); 
+                } else {
+                    var osd = document.getElementById('osd');
+                    if(osd) { osd.innerText = "ERRO / SEM SINAL"; osd.style.display='block'; setTimeout(function(){osd.style.display='none'},4000); }
+                }
+            },
+
+            hardStop: function() {
+                this.retry = 0;
+                if(this.video) { this.video.pause(); this.video.removeAttribute('src'); this.video.load(); }
+                if(this.hls) { this.hls.destroy(); this.hls = null; }
+            }
+        };
+
+        var App = {
+            scr: 0, idx: 0, zone: 0, creds: {}, fullData: [], currentMode: 'live', cfg: {filter:false},
+            
+            init: function() {
+                if(localStorage.getItem('rc_filter')) this.cfg.filter = (localStorage.getItem('rc_filter') === 'true');
+                PlayerEngine.init();
+                setInterval(function(){ 
+                    var d = new Date(); var el = document.getElementById('clock-time'); 
+                    if(el) el.innerText = ("0"+d.getHours()).slice(-2) + ":" + ("0"+d.getMinutes()).slice(-2);
+                }, 1000);
+
+                var h=localStorage.getItem('rc_h');
+                if(h) {
+                   document.getElementById('i0').value = h;
+                   document.getElementById('i1').value = localStorage.getItem('rc_u');
+                   document.getElementById('i2').value = localStorage.getItem('rc_p');
+                   this.login(true);
+                } else { this.setScr(0); }
+            },
+
+            req: function(url, cb) {
+                var x = new XMLHttpRequest();
+                x.open("GET", url, true); x.timeout = 15000;
+                x.onload = function() { if(x.status==200) { try{cb(JSON.parse(x.responseText));}catch(e){cb(null);} } else cb(null); };
+                x.onerror = function(){ cb(null); }; x.send();
+            },
+
+            login: function(auto) {
+                var h = document.getElementById('i0').value.trim();
+                var u = document.getElementById('i1').value.trim();
+                var p = document.getElementById('i2').value.trim();
+                if(!h.startsWith('http')) h = 'http://'+h;
+                
+                if(!auto) { document.getElementById('loader').classList.remove('hide'); }
+                
+                this.req(h+"/player_api.php?username="+u+"&password="+p, function(d){
+                    document.getElementById('loader').classList.add('hide');
+                    if(d && d.user_info && d.user_info.auth==1) {
+                        App.creds = {h:h,u:u,p:p};
+                        localStorage.setItem('rc_h', h); localStorage.setItem('rc_u', u); localStorage.setItem('rc_p', p);
+                        
+                        var exp = d.user_info.exp_date ? new Date(d.user_info.exp_date*1000).toLocaleDateString() : 'Ilimitado';
+                        document.getElementById('info-exp').innerText = exp;
+                        document.getElementById('set-user').innerText = u;
+                        document.getElementById('set-exp').innerText = exp;
+                        App.setScr(1);
+                    } else if(!auto) { document.getElementById('msg-login').innerText = "ERRO DE LOGIN"; } 
+                    else { App.setScr(0); }
+                });
+            },
+            
+            logout: function() { PlayerEngine.hardStop(); localStorage.clear(); location.reload(); },
+
+            setScr: function(n) {
+                this.scr = n; this.idx = 0; this.zone = 0;
+                document.querySelectorAll('.layer').forEach(function(el){ el.classList.add('hide'); });
+                if(n===0) document.getElementById('login-layer').classList.remove('hide');
+                if(n===1) { PlayerEngine.hardStop(); document.getElementById('dash-layer').classList.remove('hide'); }
+                if(n===2) { document.getElementById('content-layer').classList.remove('hide'); document.getElementById('btn-back').classList.remove('hide'); }
+                if(n===3) document.getElementById('settings-layer').classList.remove('hide');
+                this.updateFocus();
+            },
+
+            openMode: function(m) {
+                this.currentMode = m;
+                document.getElementById('cat-list').innerHTML = ''; document.getElementById('item-list').innerHTML = '';
+                document.getElementById('meta-title').innerText = "CARREGANDO...";
+                this.setScr(2);
+                
+                var act = (m==='live') ? 'get_live_categories' : (m==='movie' ? 'get_vod_categories' : 'get_series_categories');
+                this.req(this.creds.h+"/player_api.php?username="+this.creds.u+"&password="+this.creds.p+"&action="+act, function(d){
+                    if(d) {
+                        var h = ''; var c=0;
+                        for(var i=0; i<d.length; i++) {
+                            if(App.cfg.filter && (d[i].category_name.toLowerCase().indexOf('xxx')>-1 || d[i].category_name.toLowerCase().indexOf('adult')>-1)) continue;
+                            h += '<div class="cat-item" id="c'+c+'" onclick="App.loadCat('+d[i].category_id+', '+c+')">'+d[i].category_name+'</div>';
+                            c++;
+                        }
+                        document.getElementById('cat-list').innerHTML = h;
+                        App.zone=0; App.idx=0; App.updateFocus();
+                    }
+                });
+            },
+
+            loadCat: function(cid, idx) {
+                this.idx = idx; document.querySelectorAll('.cat-item').forEach(function(el){el.classList.remove('active')});
+                var cel = document.getElementById('c'+idx); if(cel) cel.classList.add('active');
+                document.getElementById('item-list').innerHTML = '<div style="padding:20px;text-align:center">CARREGANDO...</div>';
+                
+                var act = (this.currentMode==='live') ? 'get_live_streams' : (this.currentMode==='movie' ? 'get_vod_streams' : 'get_series');
+                this.req(this.creds.h+"/player_api.php?username="+this.creds.u+"&password="+this.creds.p+"&action="+act+"&category_id="+cid, function(d){
+                    if(d) {
+                        App.fullData = d;
+                        var h = '';
+                        for(var i=0; i<d.length; i++) {
+                            var n = d[i].name || d[i].title;
+                            h += '<div class="item" id="r'+i+'" onclick="App.playItem('+i+')">'+n+'</div>';
+                        }
+                        document.getElementById('item-list').innerHTML = h;
+                        App.zone=2; App.idx=0; App.updateFocus();
+                    }
+                });
+            },
+
+            playItem: function(i) {
+                var it = this.fullData[i];
+                document.querySelectorAll('.item').forEach(function(el){el.classList.remove('playing')});
+                document.getElementById('r'+i).classList.add('playing');
+                document.getElementById('meta-title').innerText = it.name || it.title;
+                
+                var id = it.stream_id || it.series_id || it.id;
+                var ext = (this.currentMode==='live') ? 'm3u8' : (it.container_extension || 'mp4');
+                var type = (this.currentMode==='live') ? 'live' : (this.currentMode==='movie' ? 'movie' : 'series');
+                
+                var url = this.creds.h + "/" + type + "/" + this.creds.u + "/" + this.creds.p + "/" + id + "." + ext;
+                PlayerEngine.play(url);
+                reqFull(document.getElementById('vid-box'));
+            },
+
+            handleVideoTap: function() {
+                var v = document.getElementById('vid-box');
+                if(v.classList.contains('fs')) { if(document.exitFullscreen) document.exitFullscreen(); v.classList.remove('fs'); } 
+                else { reqFull(v); v.classList.add('fs'); }
+            },
+
+            toggleCfg: function(k) {
+                if(k==='filter') { this.cfg.filter = !this.cfg.filter; localStorage.setItem('rc_filter', this.cfg.filter); }
+                document.getElementById('lbl-filter').innerText = this.cfg.filter ? 'SIM' : 'NÃO';
+            },
+
+            back: function() {
+                if(this.zone==2) { this.zone=0; this.idx=0; this.updateFocus(); }
+                else if(this.zone==0) { this.setScr(1); }
+            },
+            openSettings: function() { this.setScr(3); },
+            closeSettings: function() { this.setScr(1); },
+
+            updateFocus: function() {
+                document.querySelectorAll('.focused').forEach(function(el){ el.classList.remove('focused'); });
+                var el;
+                if(this.scr===0) el=document.getElementById('i'+this.idx);
+                if(this.scr===1) el=document.getElementById('m'+this.idx);
+                if(this.scr===3) el=document.getElementById('s'+this.idx);
+                if(this.scr===2) {
+                    if(this.zone===0) el=document.getElementById('c'+this.idx);
+                    if(this.zone===1) el=document.getElementById('search');
+                    if(this.zone===2) el=document.getElementById('r'+this.idx);
+                    if(this.zone===3) el=document.getElementById('vid-box');
+                }
+                if(el) {
+                    el.classList.add('focused');
+                    if(el.tagName!=='INPUT') el.scrollIntoView({block:'center', behavior:'auto'}); else el.focus();
+                }
+            },
+
+            move: function(d) {
+                if(this.scr===2) {
+                    if(this.zone===0) { 
+                        if(d===1) this.idx++; if(d===0 && this.idx>0) this.idx--; 
+                        if(d===3) { this.zone=2; this.idx=0; }
+                    } else if(this.zone===2) { 
+                         if(d===1 && this.idx < this.fullData.length-1) this.idx++; 
+                         if(d===0 && this.idx>0) this.idx--;
+                         if(d===2) { this.zone=0; this.idx=0; }
+                    }
+                } else if(this.scr===1) {
+                     if(d===3 && this.idx<2) this.idx++; if(d===2 && this.idx>0) this.idx--;
+                     if(d===1 && this.idx<3) this.idx=3; 
+                } else if(this.scr===0) {
+                    if(d===1 && this.idx<3) this.idx++; if(d===0 && this.idx>0) this.idx--;
+                } else if(this.scr===3) {
+                    if(d===1 && this.idx<2) this.idx++; if(d===0 && this.idx>0) this.idx--;
+                }
+                this.updateFocus();
+            },
+            enter: function() {
+                if(this.scr===0 && this.idx===3) this.login(false);
+                else if(this.scr===1) {
+                    if(this.idx===0) this.openMode('live'); if(this.idx===1) this.openMode('movie');
+                    if(this.idx===2) this.openMode('series'); if(this.idx===3) this.openSettings();
+                    if(this.idx===4) this.logout();
+                }
+                else if(this.scr===2) {
+                    if(this.zone===0) this.loadCat(document.getElementById('c'+this.idx).getAttribute('onclick').split(',')[0].split('(')[1], this.idx);
+                    if(this.zone===2) this.playItem(this.idx);
+                }
+                else if(this.scr===3 && this.idx===2) this.closeSettings();
+            }
+        };
+
+        document.addEventListener('keydown', function(e) {
+            var k = e.keyCode; if(k==13) App.enter();
+            if(k==37) App.move(2); if(k==38) App.move(0); if(k==39) App.move(3); if(k==40) App.move(1);
+            if(k==27 || k==8 || k==461) App.back();
+            // Atalhos Coloridos
+            if(k==403||k==82) reqFull(document.getElementById('vid-box')); // Red
+        });
+        
+        // Animação de rotação para mobile
+        var style = document.createElement('style');
+        style.innerHTML = '@keyframes spin { 0% { transform: rotate(0deg); } 25% { transform: rotate(-90deg); } 100% { transform: rotate(0deg); } }';
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
